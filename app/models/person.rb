@@ -524,7 +524,7 @@ class Person < ApplicationRecord
   end
 
   def full_name
-    "#{title} #{name} #{letters}".gsub(" , ", ", ").strip
+    "#{title} #{name} #{letters}".gsub(" , ", ", ").squish
   end
 
   def group?
@@ -647,8 +647,13 @@ class Person < ApplicationRecord
     nil
   end
 
+  def name=(val)
+    # ensure use of a standard apostrophe
+    write_attribute(:name, val.gsub("’", "'").squish)   
+  end 
+
   def name_and_dates
-    "#{full_name} #{dates}".strip
+    "#{full_name} #{dates}".squish
   end
 
   # a set of versions of a person's name, in precision order
@@ -668,7 +673,7 @@ class Person < ApplicationRecord
     names = []
     names << full_name # Sir Joseph Aloysius Hansom CBE KBE / King Charles I of England
     names << "#{title} #{name}" if titled? # Sir Joseph Aloysius Hansom / King Charles I
-    names << full_name.gsub(title, "").strip if full_name.include?(" of ") && titled? # Charles I of England
+    names << full_name.gsub(title, "").squish if full_name.include?(" of ") && titled? # Charles I of England
     names += aka.compact # Boz, Charlie Cheese, and Crackers
     names << "#{title} #{firstinitial} #{middleinitials} #{lastname}" if titled? && secondname.present? # Sir J. A. Hansom
     names << "#{title} #{firstinitial} #{lastname}" if titled? && lastname.present? && !lastname_is_roman_numeral # Sir J. Hansom
@@ -825,7 +830,7 @@ class Person < ApplicationRecord
         title << "#{role.display_name} "
       end
     end
-    title.strip
+    title.squish
   end
 
   def titled?

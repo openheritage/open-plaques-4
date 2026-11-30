@@ -37,7 +37,7 @@ class PostsController < ApplicationController
   end
 
   def search
-    @query = params[:q].to_s.strip
+    @query = params[:q].to_s.squish
     @posts = if @query.present?
                Railspress::Post.published
                                .where("title ILIKE ? OR slug ILIKE ?", "%#{@query}%", "%#{@query}%")

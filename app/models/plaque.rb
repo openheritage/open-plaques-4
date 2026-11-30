@@ -224,6 +224,11 @@ class Plaque < ApplicationRecord
     a
   end
 
+  def inscription=(val)
+    # ensure use of a standard apostrophe
+    write_attribute(:inscription, val.gsub("’", "'").squish)   
+  end 
+
   def inscription_preferably_in_english
     translate
     inscription_in_english && !inscription_in_english.blank? ? inscription_in_english.gsub(/\r/, " ").gsub(/\n/, " ") : inscription.gsub(/\r/, " ").gsub(/\n/, " ")
@@ -269,23 +274,6 @@ class Plaque < ApplicationRecord
     return "https://osm.org/node/#{openstreetmap.match(/\D*(\d*)/)[1]}" if openstreetmap.present?
 
     geolocated? ? "https://osm.org/#map=19/#{latitude}/#{longitude}" : "https://osm.org/search?query=#{full_address}"
-  end
-
-  def people_xx
-    if id
-      sql = "select distinct people.*
-        from personal_connections as pc_main
-        inner join people on people.id = pc_main.person_id
-        where pc_main.plaque_id = #{id}"
-      @people ||= Person.find_by_sql(sql)
-    else
-      # not been saved yet
-      people = []
-      personal_connections.each do |pc|
-        people << pc.person unless pc.person.nil? || pc.person.name.empty?
-      end
-      people.uniq
-    end
   end
 
   def photographed?
@@ -441,10 +429,10 @@ class Plaque < ApplicationRecord
       next unless area.name != ", #{us_state}" && address.include?(area.town)
 
       self.area = area
-      self.address = address.reverse.sub(", #{area.name}".reverse, "").reverse.strip
-      self.address = address.reverse.sub(area.name.reverse, "").reverse.strip
-      self.address = address.reverse.sub("in #{area.town}".reverse, "").reverse.strip
-      self.address = address.reverse.sub(", #{area.town}".reverse, "").reverse.strip
+      self.address = address.reverse.sub(", #{area.name}".reverse, "").reverse.squish
+      self.address = address.reverse.sub(area.name.reverse, "").reverse.squish
+      self.address = address.reverse.sub("in #{area.town}".reverse, "").reverse.squish
+      self.address = address.reverse.sub(", #{area.town}".reverse, "").reverse.squish
       break
     end
   end
