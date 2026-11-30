@@ -143,7 +143,7 @@ class PlaquesController < ApplicationController
       raise "ERROR" if area.country_id != country.id and return
     elsif params[:area] && !params[:area].blank?
       area = country.areas.find_by(name: params[:area])
-      area ||= country.areas.find_by(slug: params[:area].strip.downcase.tr(" ", "_"))
+      area ||= country.areas.find_by(slug: params[:area].squish.downcase.tr(" ", "_"))
       area ||= country.areas.create!(name: params[:area])
     end
     @plaque.area = area

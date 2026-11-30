@@ -14,7 +14,7 @@ module ApplicationHelper
   def csv_escape(string)
     return "" if string.blank?
 
-    '"' + string.gsub(/[\r\n]/, " ").gsub(/\s\s+/, " ").strip + '"'
+    '"' + string.gsub(/[\r\n]/, " ").gsub(/\s\s+/, " ").squish + '"'
   end
 
   def block_tag(tag, options = {}, &block)
@@ -143,7 +143,7 @@ module ApplicationHelper
   def make_slug_not_war
     return unless slug.blank?
 
-    self.slug = name.to_s.strip.downcase.tr(" ", "_").tr("-", "_").tr(",", "_").tr(".", "_").tr("'", "").gsub("__", "_")
+    self.slug = name.to_s.squish.downcase.tr(" ", "_").tr("-", "_").tr(",", "_").tr(".", "_").tr("'", "").gsub("__", "_")
   end
 
   def truncate_post(post, length: 200)

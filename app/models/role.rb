@@ -276,6 +276,6 @@ class Role < ApplicationRecord
   end
 
   def filter_name
-    self.name = name.gsub(/\.?\??/, "").strip
+    self.name = name.gsub(/\.?\??/, "").squish
   end
 end

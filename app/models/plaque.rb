@@ -441,10 +441,10 @@ class Plaque < ApplicationRecord
       next unless area.name != ", #{us_state}" && address.include?(area.town)
 
       self.area = area
-      self.address = address.reverse.sub(", #{area.name}".reverse, "").reverse.strip
-      self.address = address.reverse.sub(area.name.reverse, "").reverse.strip
-      self.address = address.reverse.sub("in #{area.town}".reverse, "").reverse.strip
-      self.address = address.reverse.sub(", #{area.town}".reverse, "").reverse.strip
+      self.address = address.reverse.sub(", #{area.name}".reverse, "").reverse.squish
+      self.address = address.reverse.sub(area.name.reverse, "").reverse.squish
+      self.address = address.reverse.sub("in #{area.town}".reverse, "").reverse.squish
+      self.address = address.reverse.sub(", #{area.town}".reverse, "").reverse.squish
       break
     end
   end
