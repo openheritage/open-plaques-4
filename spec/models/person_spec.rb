@@ -255,7 +255,7 @@ describe Person, type: :model do
       it "has unknown age" do
         a_person.born_on = nil
         a_person.died_on = nil
-        expect(a_person.age).to eq "unknown" 
+        expect(a_person.age).to eq "unknown"
       end
     end
 

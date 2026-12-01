@@ -649,8 +649,8 @@ class Person < ApplicationRecord
 
   def name=(val)
     # ensure use of a standard apostrophe
-    write_attribute(:name, val.gsub("’", "'").squish)   
-  end 
+    write_attribute(:name, val.gsub("’", "'").squish)
+  end
 
   def name_and_dates
     "#{full_name} #{dates}".squish
