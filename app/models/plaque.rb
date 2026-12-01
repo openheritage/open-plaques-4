@@ -226,8 +226,8 @@ class Plaque < ApplicationRecord
 
   def inscription=(val)
     # ensure use of a standard apostrophe
-    write_attribute(:inscription, val.gsub("’", "'").squish)   
-  end 
+    write_attribute(:inscription, val.gsub("’", "'").squish)
+  end
 
   def inscription_preferably_in_english
     translate
@@ -507,12 +507,11 @@ class Plaque < ApplicationRecord
     osm_latitude = matches[1].to_f
     osm_longitude = matches[2].to_f
     if geolocated? && ((latitude - osm_latitude).abs > tolerance || (longitude - osm_longitude).abs > tolerance)
-      phrase = "https://osm.org/node/#{openstreetmap} possibly has an incorrect openplaques:id tag value"
-      Rails.logger.debug(phrase)
+      Rails.logger.debug("https://osm.org/node/#{openstreetmap} possibly has an incorrect openplaques:id tag value")
 
       hook = ENV.fetch("SLACKHOOK", "")
       return if hook.empty?
-  
+
       notifier = Slack::Notifier.new(hook)
       notifier.ping "<a href='https://osm.org/node/#{openstreetmap}'>node/#{openstreetmap}</a> possibly has an incorrect openplaques:id tag value"
       return
