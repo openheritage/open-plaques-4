@@ -30,27 +30,23 @@ class PersonalRolesController < ApplicationController
   end
 
   def update
-    related_person = nil
-    related_person = Person.find(params[:personal_role][:related_person_id]) if params[:personal_role][:related_person_id]
-    started_at = nil
-    if params[:personal_role][:started_at] > ""
-      started_at = params[:personal_role][:started_at]
-      started_at += "-01-01" if started_at =~ /\d{4}/
-      started_at = Date.parse(started_at)
-    end
     ended_at = nil
-    if params[:personal_role][:ended_at] > ""
+    if params[:personal_role][:ended_at]&.present?
       ended_at = params[:personal_role][:ended_at]
       ended_at += "-01-01" if ended_at =~ /\d{4}/
       ended_at = Date.parse(ended_at)
     end
-    if @personal_role.update(
-      started_at: started_at,
-      ended_at: ended_at,
-      related_person: related_person,
-      ordinal: params[:personal_role][:ordinal],
-      primary: params[:personal_role][:primary]
-    )
+    started_at = nil
+    if params[:personal_role][:started_at]&.present?
+      started_at = params[:personal_role][:started_at]
+      started_at += "-01-01" if started_at =~ /\d{4}/
+      started_at = Date.parse(started_at)
+    end
+    ordinal = params[:personal_role][:ordinal]
+    primary = params[:personal_role][:primary]
+    related_person = nil
+    related_person = Person.find(params[:personal_role][:related_person_id]) if params[:personal_role][:related_person_id]&.present?
+    if @personal_role.update(ended_at:, started_at:, ordinal:, primary:, related_person:)
       opposite = nil
       if @personal_role.related_person # && !@personal_role.related_person.related_to?(@personal_role.person)
         opposite = Role.find_by(name: "wife") if @personal_role.role.name == "husband"
