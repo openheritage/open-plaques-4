@@ -61,10 +61,11 @@ class Person < ApplicationRecord
   has_one :death_connection, -> { where("verb_id in (3, 49, 161, 1108)") }, class_name: "PersonalConnection"
   has_one :main_photo, class_name: "Photo"
   validates_presence_of :name
+  after_initialize :sex
   before_save :aka_accented_name
   before_save :fill_wikidata_id
   before_save :update_index
-  # after_save :depiction_from_dbpedia!
+  after_save :depiction_from_wikidata!
   scope :aka, ->(term) { where([ "array_to_string(aka, ' ') ILIKE ?", "#{term.gsub(' ', '%')}%" ]) }
   scope :connected, -> { where("personal_connections_count > 0") }
   scope :dated, -> { where("born_on IS NOT NULL or died_on IS NOT NULL") }
@@ -347,11 +348,14 @@ class Person < ApplicationRecord
     "/assets/NoPersonSqr.png"
   end
 
-  def depiction_from_dbpedia!
-    return if main_photo || dbpedia_depiction.nil?
+  def depiction_from_wikidata!
+    return if main_photo
+
+    wikidata_depiction = wikidata&.image
+    return unless wikidata_depiction
 
     begin
-      photo = Photo.new(url: dbpedia_depiction, person: self)
+      photo = Photo.new(url: wikidata_depiction, person: self)
       photo.populate
       photo.save
     rescue
@@ -404,9 +408,11 @@ class Person < ApplicationRecord
   end
 
   def female?
-    self.gender = "f" if gender == "u" && roles.any?(&:female?)
+    self.gender = "f" if ungendered? && roles.any?(&:female?)
+    return unless name
+
     self.gender = "f" if
-      gender == "u" &&
+      ungendered? &&
       %w[
         Abigail
         Ada Adelaide Adele
@@ -503,7 +509,7 @@ class Person < ApplicationRecord
         Wilhelmina Willow Winifred
         Zara Zoe
       ].include?(firstname)
-    self.gender = "m" if gender == "u" && !inanimate_object?
+    self.gender = "m" if ungendered? && !inanimate_object?
     gender == "f"
   end
 
@@ -520,7 +526,7 @@ class Person < ApplicationRecord
   end
 
   def firstname
-    name.split.first
+    name&.split&.first
   end
 
   def full_name
@@ -550,7 +556,7 @@ class Person < ApplicationRecord
   end
 
   def male?
-    self.gender = "m" if gender == "u" &&
+    self.gender = "m" if ungendered? &&
       %w[
         Abel Abraham
         Adam Adolf Adolphus Adrian
@@ -649,7 +655,7 @@ class Person < ApplicationRecord
 
   def name=(val)
     # ensure use of a standard apostrophe
-    write_attribute(:name, val.gsub("’", "'").squish)
+    write_attribute(:name, val&.gsub("’", "'")&.squish)
   end
 
   def name_and_dates
@@ -866,6 +872,10 @@ class Person < ApplicationRecord
     ).gsub(/[Ææ]/, "Æ": "AE", "æ": "ae")
   end
 
+  def ungendered?
+    gender == "u"
+  end
+
   def update_index
     self.index = name[0, 1].downcase
     if surname_starts_with.blank?
@@ -874,8 +884,15 @@ class Person < ApplicationRecord
     surname_starts_with.downcase!
   end
 
+
   def uri(format = :html)
     "https://openplaques.org#{Rails.application.routes.url_helpers.person_path(self, format: format)}"
+  end
+
+  def wikidata
+    return unless wikidata_id
+
+    Wikidata.new(wikidata_id)
   end
 
   def wikidata_url

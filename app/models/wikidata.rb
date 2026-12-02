@@ -106,15 +106,31 @@ class Wikidata
     @wikidata = JSON.parse(resp, object_class: OpenStruct)
   end
 
-  def born_in
+  def claims
     return if !@wikidata || @wikidata.not_found?
 
-    t = @wikidata.q&.claims&.P569&.first&.mainsnak&.datavalue&.value&.time
-    # can by +1600-00-00 for 'unknown month and day' which breaks datetime
+    @wikidata.q&.claims
+  end
+
+  def born_in
+    return unless claims
+
+    t = claims.P569&.first&.mainsnak&.datavalue&.value&.time
 
     return unless t&.match(/\+(\d\d\d\d)/)
 
     t.match(/\+(\d\d\d\d)/)[1]
+  end
+
+  def born_on
+    return unless claims
+
+    t = claims.P569&.first&.mainsnak&.datavalue&.value&.time
+
+    # can be +1600-00-00 for 'unknown month and day' which breaks datetime
+    return if t&.match(/-00-00/)
+
+    t.match(/\+(\d\d\d\d-\d\d-\d\d)/)[1]
   end
 
   def dates?(born, died)
@@ -122,20 +138,32 @@ class Wikidata
     return false unless (born.present? && born_in.present?) || (died.present? && died_in.present?)
 
     Rails.logger.debug("#{qcode} (#{born}-#{died}) == (#{born_in}-#{died_in})")
-    b_match = born.present? && born_in.present? ? born == born_in: true
-    d_match = died.present? && died_in.present? ? died == died_in : true
+    b_match = born.present? && born_in.present? ? born.to_s == born_in: true
+    d_match = died.present? && died_in.present? ? died.to_s == died_in : true
     b_match && d_match
   end
 
   def died_in
-    return if !@wikidata || @wikidata.not_found?
+    return unless claims
 
-    t = @wikidata.q&.claims&.P570&.first&.mainsnak&.datavalue&.value&.time
+    t = claims.P570&.first&.mainsnak&.datavalue&.value&.time
     t.match(/\+(\d\d\d\d)/)[1] if t&.match(/\+(\d\d\d\d)/)
   end
 
+  def died_on
+    return unless claims
+
+    t = claims.P570&.first&.mainsnak&.datavalue&.value&.time
+    precision = claims.P570&.first&.mainsnak&.datavalue&.value&.precision
+
+    # can be +1600-00-00 for 'unknown month and day' which breaks datetime
+    return unless precision == "11" # day-level precision
+
+    t.match(/\+(\d\d\d\d-\d\d-\d\d)/)[1]
+  end
+
   def disambiguation?
-    return if !@wikidata || @wikidata.not_found?
+    return unless claims
 
     @wikidata.disambiguation?
   end
@@ -145,6 +173,14 @@ class Wikidata
 
     t = @wikidata&.q&.sitelinks&.enwiki&.title
     "https://en.wikipedia.org/wiki/#{t.gsub(' ', '_')}" if t
+  end
+
+  def image
+    return unless claims
+
+    t = claims.P18&.first&.mainsnak&.datavalue&.value
+
+    "https://commons.wikimedia.org/wiki/File:#{t}" if t
   end
 
   def not_found?

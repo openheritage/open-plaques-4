@@ -141,13 +141,14 @@ class PeopleController < ApplicationController
     params[:person][:born_on] += "-01-01" if params[:person][:born_on] =~ /\d{4}/
     params[:person][:died_on] += "-01-01" if params[:person][:died_on] =~ /\d{4}/
     @person = Person.new(permitted_params)
-    @person.sex
     if @person.save
-      unless params[:role_id].blank?
-        @personal_role = PersonalRole.new(person: @person, primary: true, role_id: params[:role_id])
+      role = Role.find_by(id: params[:role_id])
+      if role.present?
+        @personal_role = PersonalRole.new(person: @person, primary: true, role: role)
         @personal_role.save!
         # reget the person now that they have a role
         @person = Person.find @person.id
+        # the role could be gendered, like 'Queen', and help us to set the person's gender
         @person.sex
         @person.save
       end
