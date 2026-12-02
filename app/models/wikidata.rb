@@ -157,7 +157,7 @@ class Wikidata
     precision = claims.P570&.first&.mainsnak&.datavalue&.value&.precision
 
     # can be +1600-00-00 for 'unknown month and day' which breaks datetime
-    return unless precision == "11" # day-level precision
+    return unless precision == 11 # day-level precision
 
     t.match(/\+(\d\d\d\d-\d\d-\d\d)/)[1]
   end

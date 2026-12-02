@@ -140,8 +140,7 @@ class Person < ApplicationRecord
   end
 
   def age
-    circa = died_on && born_on && born_on.month == 1 && born_on.day == 1 && died_on.month == 1 && died_on.day == 1
-    return "c. #{died_on.year - born_on.year}" if circa
+    return "c. #{died_on.year - born_on.year}" if age_is_circa?
 
     if died_on && born_on
       a = died_on.year - born_on.year
@@ -153,6 +152,10 @@ class Person < ApplicationRecord
     return Time.now.year - born_in if born_in && born_in > 1910
 
     "unknown"
+  end
+
+  def age_is_circa?
+    died_on && born_on && born_on.month == 1 && born_on.day == 1 && died_on.month == 1 && died_on.day == 1
   end
 
   def aka_accented_name
@@ -284,6 +287,13 @@ class Person < ApplicationRecord
       dates = "(d.#{died_in})"
     end
     dates
+  end
+
+  def dates_from_wikidata!
+    return unless age_is_circa?
+
+    self.born_on = wikidata.born_on if wikidata.born_on
+    self.died_on = wikidata.died_on if wikidata.died_on
   end
 
   def dbpedia_abstract
