@@ -100,9 +100,15 @@ class Wikidata
 
     @id = wikidata_id
     root = "https://www.wikidata.org/w/api.php"
-    api = "#{root}?action=wbgetentities&ids=#{@id}&format=json"
-    response = URI.parse(api).open
-    resp = response.read
+    uri = "#{root}?action=wbgetentities&ids=#{@id}&format=json"
+    # response = URI.parse(api).open
+    config = {
+      headers: { "User-Agent": "OpenPlaques/4.0 (https://openplaques.org/; jez.nicholson+openplaques@gmail.com) open-plaques/4.0" },
+      verify: false
+      # , debug_output: STDOUT
+    }
+    response = HTTParty.get(uri, config)
+    resp = response.body
     @wikidata = JSON.parse(resp, object_class: OpenStruct)
   end
 

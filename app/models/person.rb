@@ -170,7 +170,7 @@ class Person < ApplicationRecord
   end
 
   def ancestry_url
-    "http://www.ancestry.co.uk/genealogy/records/#{ancestry_id}" if ancestry_id && !ancestry_id&.blank?
+    "http://www.ancestry.co.uk/genealogy/records/#{ancestry_id}" if ancestry_id&.present?
   end
 
   def animal?
