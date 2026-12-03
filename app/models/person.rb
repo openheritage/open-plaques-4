@@ -292,8 +292,8 @@ class Person < ApplicationRecord
   def dates_from_wikidata!
     return unless age_is_circa?
 
-    self.born_on = wikidata.born_on if wikidata.born_on
-    self.died_on = wikidata.died_on if wikidata.died_on
+    self.born_on = wikidata.born_on if wikidata&.born_on
+    self.died_on = wikidata.died_on if wikidata&.died_on
   end
 
   def dbpedia_abstract
