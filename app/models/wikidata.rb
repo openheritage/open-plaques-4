@@ -133,10 +133,12 @@ class Wikidata
 
     t = claims.P569&.first&.mainsnak&.datavalue&.value&.time
 
-    # can be +1600-00-00 for 'unknown month and day' which breaks datetime
-    return if t&.match(/-00-00/)
+    return unless t
 
-    t.match(/\+(\d\d\d\d-\d\d-\d\d)/)[1]
+    # can be +1600-00-00 for 'unknown month and day' which breaks datetime
+    return if t.match(/-00-00/)
+
+    t.match(/\+(\d\d\d\d-\d\d-\d\d)/)[1] if t.match(/\+(\d\d\d\d-\d\d-\d\d)/)
   end
 
   def dates?(born, died)
@@ -163,9 +165,9 @@ class Wikidata
     precision = claims.P570&.first&.mainsnak&.datavalue&.value&.precision
 
     # can be +1600-00-00 for 'unknown month and day' which breaks datetime
-    return unless precision == 11 # day-level precision
+    return unless t && precision == 11 # day-level precision
 
-    t.match(/\+(\d\d\d\d-\d\d-\d\d)/)[1]
+    t.match(/\+(\d\d\d\d-\d\d-\d\d)/)[1] if t.match(/\+(\d\d\d\d-\d\d-\d\d)/)
   end
 
   def disambiguation?
