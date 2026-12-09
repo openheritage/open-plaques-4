@@ -30,7 +30,7 @@ class CountriesController < ApplicationController
     set_meta_tags open_graph: {
       type: :website,
       url: url_for(only_path: false),
-      image: view_context.root_url[0...-1] + view_context.image_path("openplaques-icon.png"),
+      image: view_context.root_url[0...-1] + view_context.image_path("icon.png"),
       title: "countries that have plaques",
       description: "countries that have plaques"
     }
@@ -39,7 +39,7 @@ class CountriesController < ApplicationController
       site: "@openplaques",
       title: "countries that have plaques",
       image: {
-        _: view_context.root_url[0...-1] + view_context.image_path("openplaques-icon.png"),
+        _: view_context.root_url[0...-1] + view_context.image_path("icon.png"),
         width: 100,
         height: 100
       }
