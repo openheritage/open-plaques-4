@@ -90,7 +90,6 @@ module ApplicationHelper
   end
 
   def image_tag(source, options = {})
-    Rails.logger.debug(options)
     if source.respond_to?(:header_image)
       post = source
       if post.header_image&.attached?

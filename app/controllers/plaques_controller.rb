@@ -77,7 +77,7 @@ class PlaquesController < ApplicationController
         site_name: "OpenPlaques",
         type: :website,
         url: url_for(only_path: false),
-        image: @plaque.main_photo ? @plaque.main_photo.file_url : view_context.root_url[0...-1] + view_context.image_path("openplaques-icon.png"),
+        image: @plaque.main_photo ? @plaque.main_photo.file_url : view_context.root_url[0...-1] + view_context.image_path("icon.png"),
         image_alt: @plaque.main_photo ? @plaque.main_photo.title : "The Open Plaques icon",
         title: @plaque.title,
         description: @plaque.inscription
@@ -87,7 +87,7 @@ class PlaquesController < ApplicationController
         site: "@openplaques",
         title: @plaque.title,
         image: {
-          _: @plaque.main_photo ? @plaque.main_photo.file_url : view_context.root_url[0...-1] + view_context.image_path("openplaques-icon.png"),
+          _: @plaque.main_photo ? @plaque.main_photo.file_url : view_context.root_url[0...-1] + view_context.image_path("icon.png"),
           width: 100,
           height: 100
         }

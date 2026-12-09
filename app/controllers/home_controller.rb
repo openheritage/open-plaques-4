@@ -26,7 +26,7 @@ class HomeController < ApplicationController
       set_meta_tags open_graph: {
         type: :website,
         url: url_for(only_path: false),
-        image: view_context.root_url[0...-1] + view_context.image_path("openplaques-icon.png"),
+        image: view_context.root_url[0...-1] + view_context.image_path("icon.png"),
         title: "Open Plaques",
         description: "Documenting the historical links between people and places, as recorded by commemorative plaques"
       }
@@ -35,7 +35,7 @@ class HomeController < ApplicationController
         site: "@openplaques",
         title: "Open Plaques",
         image: {
-          _: @todays.main_photo ? @todays.main_photo.file_url : view_context.root_url[0...-1] + view_context.image_path("openplaques-icon.png"),
+          _: @todays.main_photo ? @todays.main_photo.file_url : view_context.root_url[0...-1] + view_context.image_path("icon.png"),
           width: 100,
           height: 100
         }
