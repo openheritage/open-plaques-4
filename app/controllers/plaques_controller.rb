@@ -148,8 +148,11 @@ class PlaquesController < ApplicationController
     end
     @plaque.area = area
 
-    unless params[:organisation_name].empty? || params[:organisation_name].downcase == "none" || params[:organisation_name].downcase == "unknown"
-      organisation = Organisation.where(name: params[:organisation_name]).first_or_create
+    if params[:organisation_id].present?
+      organisation = Organisation.find(params[:organisation_id])
+      @plaque.organisations << organisation
+    elsif params[:organisation_name].present? && params[:organisation_name].downcase != "none" && params[:organisation_name].downcase != "unknown"
+      organisation = Organisation.find_or_create_by(name: params[:organisation_name])
       @plaque.organisations << organisation if organisation.valid?
     end
 

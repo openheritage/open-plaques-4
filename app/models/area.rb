@@ -101,10 +101,6 @@ class Area < ApplicationRecord
     random_plaque == [] ? nil : random_plaque&.main_photo
   end
 
-  def name=(name)
-    write_attribute(:name, name.try(:squish))
-  end
-
   def people
     people = []
     plaques.each do |plaque|

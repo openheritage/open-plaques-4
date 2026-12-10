@@ -56,20 +56,12 @@ class Country < ApplicationRecord
     super options
   end
 
-  def name=(name)
-    write_attribute(:name, name.try(:squish))
-  end
-
   def plaques_count
     @plaques_count ||= areas.sum(:plaques_count)
   end
 
   def to_param
     alpha2
-  end
-
-  def to_s
-    name || ""
   end
 
   def uri
