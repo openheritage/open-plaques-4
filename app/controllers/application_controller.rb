@@ -7,6 +7,10 @@ class ApplicationController < ActionController::Base
 
   layout "zenblog"
 
+  class UnAuthorised < StandardError; end
+
+  rescue_from UnAuthorised, with: :handle_unauthorised
+
   def authenticate_admin!
     raise UnAuthorised, "NotAuthorised" unless current_user.try(:is_admin?)
   end
@@ -71,6 +75,13 @@ class ApplicationController < ActionController::Base
       render json: { error: "no-bots" }.to_json, status: 406 and return
     end
     yield
+  end
+
+  def handle_unauthorised
+    redirect_to root_path, alert: "You are not authorised to access this page."
+    
+    # Or for JSON/API endpoints:
+    # render json: { error: "Unauthorised" }, status: :unauthorized
   end
 
   def railspress_admin?
