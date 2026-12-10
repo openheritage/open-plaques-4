@@ -30,7 +30,7 @@ class OrganisationsController < ApplicationController
   end
 
   def autocomplete
-    limit = params[:limit] || 5
+    limit = params[:limit] || 8
     @organisations = nil
     q = params[:q]
     if q
