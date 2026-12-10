@@ -153,6 +153,7 @@ class PlaquesController < ApplicationController
       @plaque.organisations << organisation
     elsif params[:organisation_name].present? && params[:organisation_name].downcase != "none" && params[:organisation_name].downcase != "unknown"
       organisation = Organisation.find_or_create_by(name: params[:organisation_name])
+      # reject "unknown", "don't know", etc.
       @plaque.organisations << organisation if organisation.valid?
     end
 

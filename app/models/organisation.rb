@@ -49,8 +49,8 @@ class Organisation < ApplicationRecord
   before_validation :make_slug_not_war
   validates_presence_of :name, :slug
   validates_uniqueness_of :slug
-  validates :name, exclusion: {
-    in: %w[unknown unkown Unknown],
+  validates :slug, exclusion: {
+    in: %w[unknown unkown dont_know"],
     message: "just leave it blank"
   }
   scope :by_popularity, -> { order(sponsorships_count: :desc) }
