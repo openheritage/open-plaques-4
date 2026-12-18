@@ -107,26 +107,6 @@ class Role < ApplicationRecord
     ].include?(name)
   end
 
-  def dbpedia_abstract
-    return description if description.present?
-
-    return nil if dbpedia_uri.blank?
-
-    api = "#{dbpedia_uri.gsub('resource', 'data')}.json"
-    begin
-      response = URI.parse(api).open
-      resp = response.read
-      parsed_json = JSON.parse(resp)
-      abstract = parsed_json[dbpedia_uri]["http://dbpedia.org/ontology/abstract"]
-      self.description = abstract.find { |txt| txt["lang"] == "en" }["value"]
-    rescue
-    end
-  end
-
-  def dbpedia_uri
-    wikipedia_url&.gsub("en.wikipedia.org/wiki", "dbpedia.org/resource")&.gsub("https", "http")
-  end
-
   def display_name
     abbreviated? ? abbreviation : name
   end
@@ -157,9 +137,7 @@ class Role < ApplicationRecord
   def fill_wikidata_id
     unless wikidata_id&.match(/Q\d*$/)
       self.wikidata_id = Wikidata.qcode(name)
-      dbpedia_abstract
     end
-    dbpedia_abstract if wikidata_id&.match(/Q\d*$/) && description.blank?
   end
 
   def full_name

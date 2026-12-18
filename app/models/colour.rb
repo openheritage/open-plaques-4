@@ -8,7 +8,6 @@
 #   { name = "plaques_count", type = "integer" },
 #   { name = "created_at", type = "datetime" },
 #   { name = "updated_at", type = "datetime" },
-#   { name = "dbpedia_uri", type = "string" },
 #   { name = "common", type = "boolean", null = false, default = "false" },
 #   { name = "slug", type = "string" }
 # ]
@@ -23,7 +22,7 @@
 # [callbacks]
 # before_validation = [{ method = "make_slug_not_war" }]
 #
-# notes = ["google_analytics:N_PLUS_ONE", "plaques:N_PLUS_ONE", "name:NOT_NULL", "plaques_count:NOT_NULL", "dbpedia_uri:NOT_NULL", "slug:NOT_NULL"]
+# notes = ["google_analytics:N_PLUS_ONE", "plaques:N_PLUS_ONE", "name:NOT_NULL", "plaques_count:NOT_NULL", "slug:NOT_NULL"]
 # <rails-lens:schema:end>
 
 

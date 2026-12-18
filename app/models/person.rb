@@ -43,7 +43,8 @@
 #
 # [callbacks]
 # before_save = [{ method = "aka_accented_name" }, { method = "fill_wikidata_id" }, { method = "update_index" }]
-# after_save = [{ method = "depiction_from_dbpedia!" }]
+# after_save = [{ method = "depiction_from_wikidata!" }]
+# after_initialize = [{ method = "sex" }]
 #
 # notes = ["birth_connection:INVERSE_OF", "death_connection:INVERSE_OF", "main_photo:INVERSE_OF", "google_analytics:N_PLUS_ONE", "personal_roles:N_PLUS_ONE", "roles:N_PLUS_ONE", "personal_connections:N_PLUS_ONE", "plaques:N_PLUS_ONE", "name:NOT_NULL", "personal_connections_count:NOT_NULL", "personal_roles_count:NOT_NULL", "index:NOT_NULL", "born_on_is_circa:NOT_NULL", "died_on_is_circa:NOT_NULL", "surname_starts_with:NOT_NULL", "introduction:NOT_NULL", "gender:NOT_NULL", "aka:NOT_NULL", "ethnicity:NOT_NULL", "citation:NOT_NULL", "latitude:NOT_NULL", "longitude:NOT_NULL", "max_latitude:NOT_NULL", "max_longitude:NOT_NULL", "min_latitude:NOT_NULL", "min_longitude:NOT_NULL", "en_wikipedia_url:NOT_NULL", "born_on_is_circa:DEFAULT", "died_on_is_circa:DEFAULT", "wikidata_id:LIMIT", "ethnicity:LIMIT", "citation:LIMIT", "en_wikipedia_url:LIMIT", "introduction:STORAGE", "aka:STORAGE"]
 # <rails-lens:schema:end>
@@ -155,7 +156,11 @@ class Person < ApplicationRecord
   end
 
   def age_is_circa?
-    died_on && born_on && born_on.month == 1 && born_on.day == 1 && died_on.month == 1 && died_on.day == 1
+    born_on_circa? && died_on_circa?
+  end
+
+  def born_on_circa?
+    born_on&.month == 1 && born_on&.day == 1
   end
 
   def aka_accented_name
@@ -197,7 +202,6 @@ class Person < ApplicationRecord
         },
         methods: %i[
           born_in
-          dbpedia_uri
           died_in
           find_a_grave_url
           full_name
@@ -290,52 +294,8 @@ class Person < ApplicationRecord
   end
 
   def dates_from_wikidata!
-    return unless age_is_circa?
-
-    self.born_on = wikidata.born_on if wikidata&.born_on
-    self.died_on = wikidata.died_on if wikidata&.died_on
-  end
-
-  def dbpedia_abstract
-    return nil unless dbpedia_json
-
-    begin
-      dbpedia_json[dbpedia_uri.to_s]["http://dbpedia.org/ontology/abstract"].find { |abstract| abstract["lang"] == "en" }["value"]
-    rescue
-    end
-  end
-
-  def dbpedia_depiction
-    return nil unless dbpedia_json
-
-    begin
-      dbpedia_json[dbpedia_uri]["http://xmlns.com/foaf/0.1/depiction"].first["value"]
-    rescue
-    end
-  end
-
-  # call DBpedia and cache the response
-  def dbpedia_json
-    return @dbpedia_json if defined? @dbpedia_json
-
-    @dbpedia_json = nil
-    return @dbpedia_json if dbpedia_uri.blank?
-
-    begin
-      api = "#{dbpedia_uri.gsub('resource', 'data')}.json"
-      response = URI.parse(api).open
-      resp = response.read
-      @dbpedia_json = JSON.parse(resp)
-    rescue
-    end
-  end
-
-  def dbpedia_data_uri
-    "#{dbpedia_uri.gsub('resource', 'data')}.json"
-  end
-
-  def dbpedia_uri
-    wikipedia_url&.gsub("en.wikipedia.org/wiki", "dbpedia.org/resource")&.gsub("https", "http")
+    update!(born_on: wikidata.born_on) if born_on_circa? && born_in.to_s == wikidata.born_in
+    update!(died_on: wikidata.died_on) if died_on_circa? && died_in.to_s == wikidata.died_in
   end
 
   def dead?
@@ -392,6 +352,10 @@ class Person < ApplicationRecord
 
   def died_at
     death_connection&.location
+  end
+
+  def died_on_circa?
+    died_on&.month == 1 && died_on&.day == 1
   end
 
   def existence_word
@@ -889,25 +853,24 @@ class Person < ApplicationRecord
     surname_starts_with.downcase!
   end
 
-
   def uri(format = :html)
     "https://openplaques.org#{Rails.application.routes.url_helpers.person_path(self, format: format)}"
   end
 
   def wikidata
-    return unless wikidata_id
+    return unless wikidata_id&.match(/Q\d*$/)
 
-    Wikidata.new(wikidata_id)
+    @wikidata ||= Wikidata.new(wikidata_id)
   end
 
   def wikidata_url
-    "https://www.wikidata.org/wiki/#{wikidata_id}" if wikidata_id && !wikidata_id&.blank? && wikidata_id != "Q" && wikidata_id != "t"
+    wikidata&.url
   end
 
   def wikipedia_url
     return en_wikipedia_url if en_wikipedia_url
 
-    update(en_wikipedia_url: Wikidata.new(wikidata_id).en_wikipedia_url)
+    update(en_wikipedia_url: wikidata&.en_wikipedia_url)
     en_wikipedia_url
   rescue
     # timeout?

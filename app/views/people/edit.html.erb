@@ -36,7 +36,7 @@
         </div>
         <% if !@person.main_photo %>
         <div class="col-xs-10">
-          <p>We use images from Wikimedia Commons to depict subjects as they are open licenced and free to use.</p>
+          <p>We use images from Wikimedia Commons to depict subjects as they are Open licenced and free to use.</p>
           <p>
             Find a depiction image on
             <%= link_to "Wikidata <i class=\"bi bi-box-arrow-up-right\"></i>".html_safe, @person.wikipedia_url, target: :_blank unless @person.wikipedia_url.blank? %>
@@ -301,7 +301,7 @@
       <%= render "geolocate", { f: f, object: @person, q: "#{@person.name}" } %>
     <% end %>
     <% if @person.plaques.geolocated.any? %>
-      <%= button_to "geolocate from plaques", controller: :people, action: :geolocate, id: @person %>
+      <%= button_to "geolocate from plaques", { controller: :people, action: :geolocate, id: @person }, class: "btn btn-warning my-3" %>
     <% end %>
 
   </div>

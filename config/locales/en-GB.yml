@@ -17,11 +17,9 @@ en-GB:
         country_id: Country
       colour:
         name: Name
-        dbpedia_uri: DbPedia uri
       country:
         alpha2_code: Alpha2 code
         name: Name
-        dbpedia_uri: DbPedia uri
         area: Area
       language:
         alpha2: Alpha2 code

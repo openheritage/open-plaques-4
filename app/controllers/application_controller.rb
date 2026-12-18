@@ -79,7 +79,7 @@ class ApplicationController < ActionController::Base
 
   def handle_unauthorised
     redirect_to root_path, alert: "You are not authorised to access this page."
-    
+
     # Or for JSON/API endpoints:
     # render json: { error: "Unauthorised" }, status: :unauthorized
   end

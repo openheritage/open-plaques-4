@@ -37,7 +37,6 @@ class PersonCsv < Julia::Builder
   column "en_wikipedia_url" do |person|
     person.wikipedia_url
   end
-  column :dbpedia_uri
   column :find_a_grave_url
   column :plaques_count
 end
