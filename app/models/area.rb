@@ -9,7 +9,6 @@
 #   { name = "name", type = "string" },
 #   { name = "created_at", type = "datetime" },
 #   { name = "updated_at", type = "datetime" },
-#   { name = "dbpedia_uri", type = "string" },
 #   { name = "country_id", type = "integer" },
 #   { name = "slug", type = "string" },
 #   { name = "latitude", type = "float" },
@@ -33,7 +32,7 @@
 # [callbacks]
 # before_validation = [{ method = "make_slug_not_war" }]
 #
-# notes = ["country_id:FK_CONSTRAINT", "google_analytics:N_PLUS_ONE", "plaques:N_PLUS_ONE", "name:NOT_NULL", "dbpedia_uri:NOT_NULL", "slug:NOT_NULL", "latitude:NOT_NULL", "longitude:NOT_NULL", "plaques_count:NOT_NULL", "max_latitude:NOT_NULL", "max_longitude:NOT_NULL", "min_latitude:NOT_NULL", "min_longitude:NOT_NULL"]
+# notes = ["country_id:FK_CONSTRAINT", "google_analytics:N_PLUS_ONE", "plaques:N_PLUS_ONE", "name:NOT_NULL", "slug:NOT_NULL", "latitude:NOT_NULL", "longitude:NOT_NULL", "plaques_count:NOT_NULL", "max_latitude:NOT_NULL", "max_longitude:NOT_NULL", "min_latitude:NOT_NULL", "min_longitude:NOT_NULL"]
 # <rails-lens:schema:end>
 # The largest commonly identified region of residence below a country level.
 # By this, we mean the place that people would normally name in answer to the

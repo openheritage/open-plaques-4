@@ -99,23 +99,12 @@ class Wikidata
     return unless wikidata_id&.match(/Q\d*$/)
 
     @id = wikidata_id
-    root = "https://www.wikidata.org/w/api.php"
-    uri = "#{root}?action=wbgetentities&ids=#{@id}&format=json"
-    # response = URI.parse(api).open
-    config = {
-      headers: { "User-Agent": "OpenPlaques/4.0 (https://openplaques.org/; jez.nicholson+openplaques@gmail.com) open-plaques/4.0" },
-      verify: false
-      # , debug_output: STDOUT
-    }
-    response = HTTParty.get(uri, config)
-    resp = response.body
-    @wikidata = JSON.parse(resp, object_class: OpenStruct)
   end
 
   def claims
-    return if !@wikidata || @wikidata.not_found?
+    return if !data || data.not_found?
 
-    @wikidata.q&.claims
+    data.q&.claims
   end
 
   def born_in
@@ -145,7 +134,7 @@ class Wikidata
     return false if disambiguation?
     return false unless (born.present? && born_in.present?) || (died.present? && died_in.present?)
 
-    Rails.logger.debug("#{qcode} (#{born}-#{died}) == (#{born_in}-#{died_in})")
+    Rails.logger.debug("#{qcode} does (#{born}-#{died}) == (#{born_in}-#{died_in}) ?")
     b_match = born.present? && born_in.present? ? born.to_s == born_in: true
     d_match = died.present? && died_in.present? ? died.to_s == died_in : true
     b_match && d_match
@@ -173,13 +162,13 @@ class Wikidata
   def disambiguation?
     return unless claims
 
-    @wikidata.disambiguation?
+    data.disambiguation?
   end
 
   def en_wikipedia_url
-    return if !@wikidata || @wikidata.not_found?
+    return if !data || data.not_found?
 
-    t = @wikidata&.q&.sitelinks&.enwiki&.title
+    t = data&.q&.sitelinks&.enwiki&.title
     "https://en.wikipedia.org/wiki/#{t.gsub(' ', '_')}" if t
   end
 
@@ -192,12 +181,35 @@ class Wikidata
   end
 
   def not_found?
-    @wikidata&.not_found?
+    data&.not_found?
   end
 
   def qcode
-    return if !@wikidata || @wikidata.not_found?
+    return if !data || data.not_found?
 
-    @wikidata.qcode
+    data.qcode
+  end
+
+  def url
+    "https://www.wikidata.org/wiki/#{@id}"
+  end
+
+  private
+
+  def data
+    @data ||= begin
+      Rails.logger.debug("GET WIKIDATA")
+      root = "https://www.wikidata.org/w/api.php"
+      uri = "#{root}?action=wbgetentities&ids=#{@id}&format=json"
+      # response = URI.parse(api).open
+      config = {
+        headers: { "User-Agent": "OpenPlaques/4.0 (https://openplaques.org/; jez.nicholson+openplaques@gmail.com) open-plaques/4.0" },
+        verify: false
+        # , debug_output: STDOUT
+      }
+      response = HTTParty.get(uri, config)
+      resp = response.body
+      JSON.parse(resp, object_class: OpenStruct)
+    end
   end
 end

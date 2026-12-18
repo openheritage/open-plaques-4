@@ -17,7 +17,6 @@ class ColoursController < ApplicationController
 
   def permitted_params
     params.require(:colour).permit(
-      :dbpedia_uri,
       :name
     )
   end

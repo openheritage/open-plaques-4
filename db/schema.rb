@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_20_073212) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_182313) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -57,7 +57,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_20_073212) do
     t.string "name", limit: 255
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
-    t.string "dbpedia_uri", limit: 255
     t.integer "country_id"
     t.string "slug", limit: 255
     t.float "latitude"
@@ -77,7 +76,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_20_073212) do
     t.integer "plaques_count"
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
-    t.string "dbpedia_uri", limit: 255
     t.boolean "common", default: false, null: false
     t.string "slug", limit: 255
     t.index ["slug"], name: "index_colours_on_slug"

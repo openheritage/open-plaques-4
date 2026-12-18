@@ -14,11 +14,9 @@ ru:
         country_id: Страна
       colour:
         name: Название
-        dbpedia_uri: ссылка DbPedia
       country:
         alpha2_code: код Alpha2
         name: Название
-        dbpedia_uri: ссылка DbPedia
         area: Area
       language:
         alpha2: код Alpha2

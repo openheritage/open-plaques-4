@@ -51,8 +51,6 @@ class PlaqueCsv < Julia::Builder
   column "lead_subject_primary_role" do |plaque|
     plaque.lead_subject&.primary_role&.name || ""
   end
-  column "lead_subject_wikipedia" do |plaque| plaque.lead_subject&.wikipedia_url || "" end
-  column "lead_subject_dbpedia" do |plaque| plaque.lead_subject&.dbpedia_uri || "" end
   column "lead_subject_image" do |plaque|
     plaque.lead_subject ? plaque.lead_subject.main_photo ? plaque.lead_subject.main_photo.file_url : "" : ""
   end
@@ -65,5 +63,7 @@ class PlaqueCsv < Julia::Builder
     end
     subjects
   end
+  column "lead_subject_wikipedia" do |plaque| plaque.lead_subject&.wikipedia_url || "" end
+  column "lead_subject_wikidata" do |plaque| plaque.lead_subject&.wikidata_url || "" end
   #    column 'Full name', -> { "#{ name.capitalize } #{ last_name.capitalize }" }
 end

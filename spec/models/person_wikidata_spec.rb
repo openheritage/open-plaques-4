@@ -46,22 +46,4 @@ describe Person, type: :model do
       end
     end
   end
-
-  describe "#dbpedia_abstract" do
-    context "with no wikidata id" do
-      it "has no dbpedia" do
-        expect(a_person.dbpedia_abstract).to be_nil
-      end
-    end
-
-    context "with a wikidata id" do
-      before do
-        a_person.wikidata_id = "Q8016"
-      end
-
-      it "has a dbpedia abstract" do
-        expect(a_person.dbpedia_abstract).to include "Winston Leonard Spencer Churchill"
-      end
-    end
-  end
 end

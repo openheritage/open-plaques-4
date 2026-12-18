@@ -200,7 +200,6 @@ class PeopleController < ApplicationController
       :aka,
       :born_on,
       :citation,
-      :dbpedia_uri,
       :died_on,
       :en_wikipedia_url,
       :ethnicity,
