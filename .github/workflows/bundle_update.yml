@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   schedule:
     # Run At 01:00 on first day-of-month.
-    - cron: '0 1 1 * *'
+    - cron: '0 19 * * *'
 
 permissions:
   contents: write
