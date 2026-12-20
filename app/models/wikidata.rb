@@ -130,6 +130,12 @@ class Wikidata
     t.match(/\+(\d\d\d\d-\d\d-\d\d)/)[1] if t.match(/\+(\d\d\d\d-\d\d-\d\d)/)
   end
 
+  def born_on_circa
+    return unless born_in
+
+    born_on || born_in + "-01-01"
+  end
+
   def dates?(born, died)
     return false if disambiguation?
     return false unless (born.present? && born_in.present?) || (died.present? && died_in.present?)
@@ -157,6 +163,12 @@ class Wikidata
     return unless t && precision == 11 # day-level precision
 
     t.match(/\+(\d\d\d\d-\d\d-\d\d)/)[1] if t.match(/\+(\d\d\d\d-\d\d-\d\d)/)
+  end
+
+  def died_on_circa
+    return unless died_in
+
+    died_on || died_in + "-01-01"
   end
 
   def disambiguation?
