@@ -68,8 +68,11 @@ class Person < ApplicationRecord
   before_save :update_index
   after_save :depiction_from_wikidata!
   scope :aka, ->(term) { where([ "array_to_string(aka, ' ') ILIKE ?", "#{term.gsub(' ', '%')}%" ]) }
+  scope :approximately_dated, -> { where("LENGTH(wikidata_id) > 1 AND EXTRACT(MONTH FROM born_on) = ? AND EXTRACT(DAY FROM born_on) = ? AND EXTRACT(MONTH FROM died_on) = ? AND EXTRACT(DAY FROM died_on) = ?", 1, 1, 1, 1)}
+  scope :born_today, -> { where("EXTRACT(MONTH FROM born_on) = ? AND EXTRACT(DAY FROM born_on) = ?", Date.today.month, Date.today.day)}
   scope :connected, -> { where("personal_connections_count > 0") }
   scope :dated, -> { where("born_on IS NOT NULL or died_on IS NOT NULL") }
+  scope :died_today, -> { where("EXTRACT(MONTH FROM died_on) = ? AND EXTRACT(DAY FROM died_on) = ?", Date.today.month, Date.today.day)}
   scope :female, -> { where(gender: "f") }
   scope :male, -> { where(gender: "m") }
   scope :non_holocaust, -> { joins(:personal_roles).where("personal_roles.role_id != 5375") }
@@ -226,6 +229,14 @@ class Person < ApplicationRecord
 
   def born_in
     born_on&.year
+  end
+
+  def born_this_day?
+    !age_is_circa? && born_on&.month == Date.today.month && born_on&.day == Date.today.day
+  end
+
+  def died_this_day?
+    !age_is_circa? && died_on&.month == Date.today.month && died_on&.day == Date.today.day
   end
 
   def children
