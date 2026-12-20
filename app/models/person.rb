@@ -294,8 +294,8 @@ class Person < ApplicationRecord
   end
 
   def dates_from_wikidata!
-    update!(born_on: wikidata.born_on) if born_on_circa? && wikidata.born_on && born_in.to_s == wikidata.born_in
-    update!(died_on: wikidata.died_on) if died_on_circa? && wikidata.died_on && died_in.to_s == wikidata.died_in
+    update!(born_on: wikidata.born_on) if born_on.nil? || (born_on_circa? && wikidata.born_on && born_in.to_s == wikidata.born_in)
+    update!(died_on: wikidata.died_on) if died_on.nil? || (died_on_circa? && wikidata.died_on && died_in.to_s == wikidata.died_in)
   end
 
   def dead?
