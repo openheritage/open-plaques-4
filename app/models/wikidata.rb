@@ -110,24 +110,24 @@ class Wikidata
   def born_in
     return unless claims
 
-    t = claims.P569&.first&.mainsnak&.datavalue&.value&.time
+    c = claims.P569&.select { |c| c.rank == "preferred" }&.first || claims.P569&.first
+    t = c&.mainsnak&.datavalue&.value&.time
+    return unless t
 
-    return unless t&.match(/\+(\d\d\d\d)/)
-
-    t.match(/\+(\d\d\d\d)/)[1]
+    t.match(/\+*(\d*)/)[1]
   end
 
   def born_on
     return unless claims
 
-    t = claims.P569&.first&.mainsnak&.datavalue&.value&.time
-
-    return unless t
+    c = claims.P569&.select { |c| c.rank == "preferred" }&.first || claims.P569&.first
+    t = c&.mainsnak&.datavalue&.value&.time
+    precision = c&.mainsnak&.datavalue&.value&.precision
 
     # can be +1600-00-00 for 'unknown month and day' which breaks datetime
-    return if t.match(/-00-00/)
+    return unless t && precision == 11 # day-level precision
 
-    t.match(/\+(\d\d\d\d-\d\d-\d\d)/)[1] if t.match(/\+(\d\d\d\d-\d\d-\d\d)/)
+    t.match(/\+*(\d*-\d\d-\d\d)/)[1]
   end
 
   def born_on_circa
@@ -149,20 +149,24 @@ class Wikidata
   def died_in
     return unless claims
 
-    t = claims.P570&.first&.mainsnak&.datavalue&.value&.time
-    t.match(/\+(\d\d\d\d)/)[1] if t&.match(/\+(\d\d\d\d)/)
+    c = claims.P570&.select { |c| c.rank == "preferred" }&.first || claims.P570&.first
+    t = c&.mainsnak&.datavalue&.value&.time
+    return unless t
+
+    t.match(/\+*(\d*)/)[1]
   end
 
   def died_on
     return unless claims
 
-    t = claims.P570&.first&.mainsnak&.datavalue&.value&.time
-    precision = claims.P570&.first&.mainsnak&.datavalue&.value&.precision
+    c = claims.P570&.select { |c| c.rank == "preferred" }&.first || claims.P570&.first
+    t = c&.mainsnak&.datavalue&.value&.time
+    precision = c&.mainsnak&.datavalue&.value&.precision
 
     # can be +1600-00-00 for 'unknown month and day' which breaks datetime
     return unless t && precision == 11 # day-level precision
 
-    t.match(/\+(\d\d\d\d-\d\d-\d\d)/)[1] if t.match(/\+(\d\d\d\d-\d\d-\d\d)/)
+    t.match(/\+*(\d*-\d\d-\d\d)/)[1]
   end
 
   def died_on_circa
