@@ -53,7 +53,7 @@ class Organisation < ApplicationRecord
     in: %w[unknown unkown dont_know"],
     message: "just leave it blank"
   }
-  scope :by_popularity, -> { order(sponsorships_count: :desc) }
+  scope :by_popularity, -> { order sponsorships_count: :desc }
 
   # for slug helper
   include ApplicationHelper

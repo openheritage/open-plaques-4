@@ -2,6 +2,12 @@
 module Geolocatable
   extend ActiveSupport::Concern
 
+  included do
+    scope :geolocated, -> { where.not latitude: nil }
+    scope :scale, ->(decimal_places) { where "SCALE(longitude::decimal) = ? OR SCALE(latitude::decimal) = ?", decimal_places, decimal_places }
+    scope :ungeolocated, -> { where latitude: nil }
+  end
+
   # Mapbox bounding box (southwest corner, northeast corner)
   def bbox_array
     return unless respond_to?(:min_longitude) && min_longitude

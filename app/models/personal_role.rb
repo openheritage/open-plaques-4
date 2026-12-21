@@ -34,7 +34,7 @@ class PersonalRole < ApplicationRecord
   belongs_to :related_person, class_name: "Person", optional: true
   belongs_to :role, counter_cache: true
   validates_presence_of :person_id, :role_id
-  scope :by_date, -> { order(:started_at) }
+  scope :by_date, -> { order :started_at }
 
   def current?
     role.sticky? || ended_at.blank? || person.died_on.blank? || ended_at.year.to_s == person.died_on.year.to_s

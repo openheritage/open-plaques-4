@@ -86,23 +86,17 @@ class Plaque < ApplicationRecord
   after_commit :notify_slack, on: :create
   accepts_nested_attributes_for :photos, reject_if: proc { |attributes| attributes["photo_url"].blank? }
   validates_uniqueness_of :series_ref, scope: [ :series_id ], if: -> { series_id && series_ref.present? }
-  scope :by_series_ref, -> { order(:series_ref) }
-  scope :coloured, -> { where("colour_id IS NOT NULL") }
-  scope :connected, -> { where("personal_connections_count > 0").order(id: :desc) }
-  scope :current, -> { where(is_current: true).order(id: :desc) }
-  scope :detailed_address_no_geo, -> { where(latitude: nil).where("address IS NOT NULL") } # TODO: fix this
-  scope :geolocated, -> { where([ "plaques.latitude IS NOT NULL" ]) }
-  scope :geo_no_location, -> { where([ "latitude IS NOT NULL AND address IS NULL" ]) }
-  scope :no_description, -> { where("description = '' OR description IS NULL") }
-  scope :no_english_version, -> { where("language_id > 1").where(inscription_is_stub: false, inscription_in_english: nil) }
-  scope :partial_inscription, -> { where(inscription_is_stub: true).order(id: :desc) }
-  scope :partial_inscription_photo, -> { where(photos_count: 1..99_999, inscription_is_stub: true).order(id: :desc) }
-  scope :photographed, -> { where("photos_count > 0") }
-  scope :photographed_not_coloured, -> { where([ "photos_count > 0 AND colour_id IS NULL" ]) }
-  scope :uncoloured, -> { where(colour_id: nil) }
-  scope :unconnected, -> { where(personal_connections_count: 0).order(id: :desc) }
-  scope :ungeolocated, -> { where(latitude: nil).order(id: :desc) }
-  scope :unphotographed, -> { where(photos_count: 0, is_current: true).order(id: :desc) }
+  scope :addressed, -> { where.not address: nil }
+  scope :by_reference, -> { order :series_ref }
+  scope :coloured, -> { where.not colour_id: nil }
+  scope :connected, -> { where "personal_connections_count > 0" }
+  scope :current, -> { where is_current: true }
+  scope :partially_inscribed, -> { where inscription_is_stub: true }
+  scope :photographed, -> { where "photos_count > 0" }
+  scope :unaddressed, -> { where address: nil }
+  scope :uncoloured, -> { where colour_id: nil }
+  scope :unconnected, -> { where personal_connections_count: 0 }
+  scope :unphotographed, -> { where photos_count: 0, is_current: true }
   attr_accessor :country, :other_colour_id, :force_us_state
 
   def as_geojson(options = {})

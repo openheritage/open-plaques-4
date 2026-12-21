@@ -20,7 +20,7 @@ class SeriesController < ApplicationController
     else
       @plaques = @series
                  .plaques
-                 .by_series_ref
+                 .by_reference
                  .paginate(page: permitted_show_params[:page], per_page: 20)
                  .preload(:language, :personal_connections, :photos, area: :country)
       begin

@@ -44,7 +44,7 @@ class Country < ApplicationRecord
   has_many :plaques, through: :areas
   validates_presence_of :name, :alpha2
   validates_uniqueness_of :name, :alpha2
-  scope :uk, -> { where(alpha2: "gb").first }
+  scope :uk, -> { find_by alpha2: "gb" }
 
   def as_json(options = {})
     if !options || !options[:only]

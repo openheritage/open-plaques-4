@@ -6,17 +6,16 @@ class TodoController < ApplicationController
   def index
     uk = Country.uk
     @uk_plaques_count = uk.plaques.count
-    @geo_no_location_plaques_count = Plaque.geo_no_location.count
+    @geo_no_location_plaques_count = Plaque.geolocated.unaddressed.count
     @google_alert_count = TodoItem.google_alerts.count
     @lists_to_datacapture = TodoItem.to_datacapture.count
     @needs_geolocating_count = Plaque.ungeolocated.count
     @no_connection_count = uk.plaques.unconnected.count
     @no_connection_percentage = (@no_connection_count.to_f / @uk_plaques_count * 100).to_i
     @no_roles_count = Person.unroled.count
-    @no_description_count = Plaque.no_description.count
-    @partial_inscription_count = Plaque.partial_inscription.count
-    @partial_inscription_photo_count = Plaque.partial_inscription_photo.count
-    @photographed_not_coloured_plaques_count = Plaque.photographed_not_coloured.count
+    @partial_inscription_count = Plaque.partially_inscribed.count
+    @partial_inscription_photo_count = Plaque.partially_inscribed.photographed.count
+    @photographed_not_coloured_plaques_count = Plaque.photographed.uncoloured.count
     @plaques_to_add_count = TodoItem.to_add.count
     @unassigned_photo_count = Photo.unassigned.geolocated.count
     @unassigned_ungeolocated_photo_count = Photo.unassigned.ungeolocated.count
@@ -34,13 +33,13 @@ class TodoController < ApplicationController
   def show
     case params[:id]
     when "colours_from_photos"
-      @plaques = Plaque.photographed_not_coloured.paginate(page: permitted_show_params[:page], per_page: 100)
+      @plaques = Plaque.photographed.uncoloured.paginate(page: permitted_show_params[:page], per_page: 100)
       render :colours_from_photos
     when "google_alerts"
       @google_alerts = TodoItem.google_alerts
       render :google_alerts
     when "locations_from_geolocations"
-      @plaques = Plaque.geo_no_location.paginate(page: permitted_show_params[:page], per_page: 100)
+      @plaques = Plaque.geolocated.unaddressed.paginate(page: permitted_show_params[:page], per_page: 100)
       render :locations_from_geolocations
     when "plaques_to_add"
       @plaques_to_add = TodoItem.to_add
@@ -55,14 +54,11 @@ class TodoController < ApplicationController
       @no_connection_percentage = (@no_connection_count.to_f / @uk_plaques_count * 100).to_i
       @plaques = uk.plaques.unconnected.paginate(page: permitted_show_params[:page], per_page: 100)
       render :no_connection
-    when "partial_inscription"
-      @plaques = Plaque.partial_inscription.paginate(page: permitted_show_params[:page], per_page: 100)
-      render :partial_inscription
     when "partial_inscription_photo"
-      @plaques = Plaque.partial_inscription_photo.paginate(page: permitted_show_params[:page], per_page: 100)
+      @plaques = Plaque.partially_inscribed.photographed.paginate(page: permitted_show_params[:page], per_page: 100)
       render :partial_inscription_photo
     when "detailed_address_no_geo"
-      @plaques = Plaque.detailed_address_no_geo.paginate(page: permitted_show_params[:page], per_page: 100)
+      @plaques = Plaque.ungeolocated.addressed.paginate(page: permitted_show_params[:page], per_page: 100)
       render :detailed_address_no_geo
     when "fetch_from_flickr"
       flash[:notice] = "#{fetch_todo_items} #{'photo'.pluralize_with_no(fetch_todo_items)} added to the list."
@@ -73,9 +69,6 @@ class TodoController < ApplicationController
     when "needs_geolocating"
       @plaques = Plaque.ungeolocated.paginate(page: permitted_show_params[:page], per_page: 100)
       render :detailed_address_no_geo
-    when "needs_description"
-      @plaques = Plaque.no_description.paginate(page: permitted_show_params[:page], per_page: 100)
-      render :needs_description
     when "unassigned_photo"
       @photos = Photo.unassigned.geolocated.order(:distance_to_nearest_plaque).paginate(page: permitted_show_params[:page], per_page: 100)
       render :unassigned_photo
@@ -86,14 +79,14 @@ class TodoController < ApplicationController
       case rand(5)
       when 0
         puts "photographed_not_coloured"
-        @plaque = Plaque.photographed_not_coloured.random
+        @plaque = Plaque.photographed.uncoloured.random
         if @plaque
           @colours = Colour.alphabetically
           render "plaques/colour/edit", layout: "plaque_edit" and return
         end
       when 1
         puts "partial_inscription_photo"
-        @plaque = Plaque.partial_inscription_photo.random
+        @plaque = Plaque.partially_inscribed.photographed.random
         if @plaque
           @languages = Language.all.alphabetically
           render "plaques/inscription/edit", layout: "plaque_edit" and return
@@ -113,12 +106,6 @@ class TodoController < ApplicationController
           @plaques = [ Plaque.find(100) ]
           @licences = Licence.all.alphabetically
           render "photos/edit" and return
-        end
-      when 6
-        puts "no English translation"
-        @plaque = Plaque.no_english_version.random
-        if @plaque
-          render "plaques/inscription/edit" and return
         end
       end
       redirect_to todo_path and return

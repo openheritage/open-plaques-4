@@ -8,8 +8,10 @@ class ApplicationRecord < ActiveRecord::Base
   include Nameable
 
   has_many :google_analytics, as: :record
-  scope :by_popularity, -> { order("plaques_count DESC nulls last") }
-  scope :date_ordered, -> { order(created_at: :asc) }
-  scope :recency_ordered, -> { order(created_at: :desc) }
-  scope :random, ->(l = 1) { l > 1 ? order(Arel.sql("random()")).limit(l) : order(Arel.sql("random()")).limit(l).first }
+  scope :by_date, -> { order created_at: :asc }
+  scope :by_id, -> { order id: :desc }
+  scope :by_popularity, -> { order "plaques_count DESC NULLS LAST" }
+  scope :by_recency, -> { order created_at: :desc }
+  scope :randomised, -> { order Arel.sql("RANDOM()") }
+  scope :random, ->(l = 1) { l > 1 ? randomised.limit(l) : randomised.limit(l).first }
 end
