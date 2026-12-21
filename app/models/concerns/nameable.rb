@@ -3,10 +3,10 @@ module Nameable
   extend ActiveSupport::Concern
 
   included do
-    scope :alphabetically, -> { order("name ASC nulls last") }
-    scope :name_contains, ->(term) { where([ "name ILIKE ?", "%#{term.tr(' ', '%').tr('.', '%')}%" ]) }
-    scope :name_is, ->(term) { where([ "lower(name) = ?", term.to_s.downcase ]) }
-    scope :name_starts_with, ->(term) { where([ "name ILIKE ?", "#{term}%" ]) }
+    scope :alphabetically, -> { order "name ASC NULLS LAST" }
+    scope :name_contains, ->(term) { where "name ILIKE ?", "%#{term.tr(' ', '%').tr('.', '%')}%" }
+    scope :name_is, ->(term) { where "LOWER(name) = ?", term.to_s.downcase }
+    scope :name_starts_with, ->(term) { where "name ILIKE ?", "#{term}%" }
 
     def name=(val)
       # ensure use of a standard apostrophe

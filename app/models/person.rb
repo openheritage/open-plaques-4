@@ -58,8 +58,8 @@ class Person < ApplicationRecord
   has_many :roles, -> { distinct }, through: :personal_roles
   has_many :personal_connections, dependent: :destroy
   has_many :plaques, -> { distinct }, through: :personal_connections
-  has_one :birth_connection, -> { where("verb_id in (8, 504)") }, class_name: "PersonalConnection"
-  has_one :death_connection, -> { where("verb_id in (3, 49, 161, 1108)") }, class_name: "PersonalConnection"
+  has_one :birth_connection, -> { where "verb_id in (8, 504)" }, class_name: "PersonalConnection"
+  has_one :death_connection, -> { where "verb_id in (3, 49, 161, 1108)" }, class_name: "PersonalConnection"
   has_one :main_photo, class_name: "Photo"
   validates_presence_of :name
   after_initialize :sex
@@ -67,22 +67,22 @@ class Person < ApplicationRecord
   before_save :fill_wikidata_id
   before_save :update_index
   after_save :depiction_from_wikidata!
-  scope :aka, ->(term) { where([ "array_to_string(aka, ' ') ILIKE ?", "#{term.gsub(' ', '%')}%" ]) }
-  scope :approximately_dated, -> { where("LENGTH(wikidata_id) > 1 AND EXTRACT(MONTH FROM born_on) = ? AND EXTRACT(DAY FROM born_on) = ? AND EXTRACT(MONTH FROM died_on) = ? AND EXTRACT(DAY FROM died_on) = ?", 1, 1, 1, 1)}
-  scope :born_today, -> { where("EXTRACT(MONTH FROM born_on) = ? AND EXTRACT(DAY FROM born_on) = ?", Date.today.month, Date.today.day)}
-  scope :connected, -> { where("personal_connections_count > 0") }
-  scope :dated, -> { where("born_on IS NOT NULL or died_on IS NOT NULL") }
-  scope :died_today, -> { where("EXTRACT(MONTH FROM died_on) = ? AND EXTRACT(DAY FROM died_on) = ?", Date.today.month, Date.today.day)}
-  scope :female, -> { where(gender: "f") }
-  scope :male, -> { where(gender: "m") }
+  scope :aka, ->(term) { where [ "array_to_string(aka, ' ') ILIKE ?", "#{term.gsub(' ', '%')}%" ] }
+  scope :approximately_dated, -> { where "LENGTH(wikidata_id) > 1 AND EXTRACT(MONTH FROM born_on) = ? AND EXTRACT(DAY FROM born_on) = ? AND EXTRACT(MONTH FROM died_on) = ? AND EXTRACT(DAY FROM died_on) = ?", 1, 1, 1, 1 }
+  scope :born_today, -> { where "EXTRACT(MONTH FROM born_on) = ? AND EXTRACT(DAY FROM born_on) = ?", Date.today.month, Date.today.day }
+  scope :connected, -> { where "personal_connections_count > 0" }
+  scope :dated, -> { where "born_on IS NOT NULL OR died_on IS NOT NULL" }
+  scope :died_today, -> { where "EXTRACT(MONTH FROM died_on) = ? AND EXTRACT(DAY FROM died_on) = ?", Date.today.month, Date.today.day }
+  scope :female, -> { where gender: "f" }
+  scope :male, -> { where gender: "m" }
   scope :non_holocaust, -> { joins(:personal_roles).where("personal_roles.role_id != 5375") }
   scope :photographed, -> { joins(:main_photo) }
-  scope :roled, -> { where("personal_roles_count > 0") }
-  scope :unconnected, -> { where(personal_connections_count: [ nil, 0 ]) }
-  scope :undated, -> { where("born_on IS NULL and died_on IS NULL") }
-  scope :ungendered, -> { where(gender: "u") }
-  scope :unphotographed, -> { where("id not in (select person_id from photos)") }
-  scope :unroled, -> { where(personal_roles_count: [ nil, 0 ]) }
+  scope :roled, -> { where "personal_roles_count > 0" }
+  scope :unconnected, -> { where personal_connections_count: [ nil, 0 ] }
+  scope :undated, -> { where "born_on IS NULL AND died_on IS NULL" }
+  scope :ungendered, -> { where gender: "u" }
+  scope :unphotographed, -> { where "id NOT IN (SELECT person_id FROM photos)" }
+  scope :unroled, -> { where personal_roles_count: [ nil, 0 ] }
   scope :with_counts, lambda {
     select <<~SQL
       people.*,

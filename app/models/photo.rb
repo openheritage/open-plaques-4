@@ -64,15 +64,13 @@ class Photo < ApplicationRecord
   before_save :set_of_a_plaque
   after_save :geolocate_plaque
   after_save :opposite_clone
-  scope :detail_order, -> { order(shot: :asc) }
-  scope :flickr, -> { where("url like ?", "%flickr.com%") }
-  scope :geograph, -> { where("photographer_url like ?", "https://www.geograph.org.uk/profile/%") }
-  scope :geolocated, -> { where.not(latitude: nil) }
-  scope :reverse_detail_order, -> { order(shot: :desc) }
-  scope :unassigned, -> { where(plaque_id: nil, of_a_plaque: true) }
-  scope :undecided, -> { where(plaque_id: nil, of_a_plaque: nil) }
-  scope :ungeolocated, -> { where(latitude: nil) }
-  scope :wikimedia, -> { where("file_url like ?", "%commons%") }
+  scope :detail_order, -> { order shot: :asc }
+  scope :flickr, -> { where "url ILIKE ?", "%flickr.com%" }
+  scope :geograph, -> { where "photographer_url ILIKE ?", "https://www.geograph.org.uk/profile/%" }
+  scope :reverse_detail_order, -> { order shot: :desc }
+  scope :unassigned, -> { where plaque_id: nil, of_a_plaque: true }
+  scope :undecided, -> { where plaque_id: nil, of_a_plaque: nil }
+  scope :wikimedia, -> { where "file_url ILIKE ?", "%commons%" }
   attr_accessor :accept_cc_by_licence, :photo_url
 
   # retrieve a Flickr photo id from url e.g. http://www.flickr.com/photos/84195101@N00/3412825200/

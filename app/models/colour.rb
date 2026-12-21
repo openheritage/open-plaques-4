@@ -34,8 +34,8 @@ class Colour < ApplicationRecord
   before_validation :make_slug_not_war
   validates_presence_of :name, :slug
   validates_uniqueness_of :name, :slug
-  scope :common, -> { where(common: true) }
-  scope :uncommon, -> { where(common: false) }
+  scope :common, -> { where common: true }
+  scope :uncommon, -> { where common: false }
 
   def as_json(options = {})
     unless options[:prefixes].blank?

@@ -52,7 +52,7 @@ class Area < ApplicationRecord
   before_validation :make_slug_not_war
   validates_presence_of :name, :slug, :country_id
   validates_uniqueness_of :slug, scope: :country_id
-  scope :county, ->(name) { where("name ILIKE ?", "%, #{name}, %") }
+  scope :county, ->(name) { where "name ILIKE ?", "%, #{name}, %" }
 
   def alpha2
     case state
