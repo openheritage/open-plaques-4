@@ -106,11 +106,11 @@ GEM
     auth-sanitizer (0.2.7)
       version_gem (~> 1.1, >= 1.1.18)
     aws-eventstream (1.4.1)
-    aws-partitions (1.1327.0)
+    aws-partitions (1.1328.0)
     aws-sdk-comprehend (1.135.0)
       aws-sdk-core (~> 3, >= 3.278.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-core (3.278.1)
+    aws-sdk-core (3.278.2)
       aws-eventstream (~> 1, >= 1.4.1)
       aws-partitions (~> 1, >= 1.992.0)
       aws-sigv4 (~> 1.9)
@@ -257,7 +257,7 @@ GEM
       thor (>= 0.14, < 2.0)
     json (3.3.2)
     julia_builder (0.2.2)
-    jwt (3.5.0)
+    jwt (3.6.0)
       base64
     language_server-protocol (3.17.0.6)
     lexxy (1.0.4)
@@ -275,7 +275,7 @@ GEM
       net-smtp
     marcel (1.2.1)
     matrix (0.4.3)
-    mechanize (2.14.4)
+    mechanize (2.14.5)
       addressable (~> 2.8)
       base64
       domain_name (~> 0.5, >= 0.5.20190701)
@@ -431,7 +431,7 @@ GEM
       zeitwerk (~> 2.6)
     rainbow (3.1.1)
     rake (13.4.2)
-    rbs (4.4.0)
+    rbs (4.4.1)
       logger
       prism (>= 1.6.0)
       tsort
@@ -509,7 +509,7 @@ GEM
       logger
     rubyntlm (0.6.8)
       base64
-    rubyzip (3.9.0)
+    rubyzip (3.10.1)
     sanitize (7.0.4)
       crass (~> 1.0.9)
       nokogiri (>= 1.19.7)
